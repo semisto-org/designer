@@ -77,7 +77,7 @@ Kalkpapier kost niets en doet nadenken. Het toont de groei slecht, en voor elke 
 
 QGIS is gratis en precies. Je moet cartografische software leren, en het kent geen planten.
 
-[Terranova](page:home), dat wij maken, zet de ondergrond met het reliëf klaar op je adres, en houdt daarna het plan, de groei van de bomen en de lijst samen. Een eerste terrein tekenen is gratis; de pdf op schaal vraagt de formule Home, %{yearly} voor een jaar. [De vergelijking van de programma's](page:guides/agroforestry-software)
+[Terranova](page:home), dat wij maken, zet de ondergrond met het reliëf klaar op je adres, en houdt daarna het plan, de groei van de bomen en de lijst samen. Een eerste terrein tekenen en het plan op schaal afdrukken, in A4 of A3, is gratis. [De vergelijking van de programma's](page:guides/agroforestry-software)
 
 ## Bronnen
 

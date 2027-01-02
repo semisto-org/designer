@@ -77,7 +77,7 @@ Le papier calque ne coûte rien et oblige à réfléchir. Il montre mal la crois
 
 QGIS est gratuit et précis. Il faut apprendre un logiciel de cartographie, et il ne connaît pas les plantes.
 
-[Terranova](page:home), que nous éditons, prépare le fond à ton adresse avec le relief, puis tient ensemble le plan, la croissance des arbres et la liste. Dessiner un premier terrain est gratuit ; l'impression en PDF à l'échelle demande la formule Home, à %{yearly} pour un an. [Le comparatif des logiciels](page:guides/agroforestry-software)
+[Terranova](page:home), que nous éditons, prépare le fond à ton adresse avec le relief, puis tient ensemble le plan, la croissance des arbres et la liste. Dessiner un premier terrain et imprimer son plan à l'échelle, en A4 ou A3, est gratuit. [Le comparatif des logiciels](page:guides/agroforestry-software)
 
 ## Sources
 

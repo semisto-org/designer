@@ -55,13 +55,13 @@ nl:
         alt: "Tekening van een stukje dorp, uitgesneden als een taartpunt: een huis, zijn hellende tuin met een stippellijn errond, een poel en fruitbomen die groeien"
       after:
         title: "Wat er verschijnt als je een adres typt"
-        now: "Meteen en zonder account: je perceel, zijn oppervlakte, zijn helling, zijn laagste punt, de luchtfoto en wat je regio weet over bodem en water. Met je e-mailadres, nog altijd gratis: de 3D-weergave, de regen die afstroomt, het tekenen en de plantenlijst. Het afgedrukte plan op schaal komt met Home, %{yearly} voor een jaar."
+        now: "Meteen en zonder account: je perceel, zijn oppervlakte, zijn helling, zijn laagste punt, de luchtfoto en wat je regio weet over bodem en water. Met je e-mailadres, nog altijd gratis: de 3D-weergave, de regen die afstroomt, het tekenen en de plantenlijst. Het plan druk je op schaal af, in A4 of A3, ook gratis."
         address: "Een proef op het adres van een dorpshuis in Bonnœil, in Calvados: 995 m², een helling van 3,3 % naar het noorden, plaats voor 5 tot 10 fruitbomen. Een buurperceel voeg je met één klik toe. De schermen op deze pagina zijn in het Frans; Terranova zelf bestaat ook in het Nederlands."
         address_alt: "Proefscherm van Terranova: de luchtfoto van een huis met zijn tuin, de contour van het perceel, een merkteken voor het laagste punt en een paneel met oppervlakte, helling en ligging"
         relief: "Hetzelfde terrein, eenmaal bewaard: zijn reliëf en dat van de buren, volgens de metingen van het IGN."
         relief_alt: "3D-weergave van een gehucht: het perceel van 995 m² met een witte lijn errond, langs een weg, met de weiden en bossen eromheen"
         draw_alt: "Dezelfde tuin van bovenaf: een poel, de kronen van vier bomen met hun schaduw, en gekleurde stippen voor het klein fruit en de lage planten"
-        draw: "En met een eerste tekening: een poel op het laagste punt, vier bomen van 15 jaar met hun middagschaduw, klein fruit, vaste planten. Voorbeeld door ons getekend. [Het volledige plan, in pdf](/site/terranova-exemple-plan-directeur-a3.pdf)"
+        draw: "En met een eerste tekening: een poel op het laagste punt, vier bomen van 15 jaar met hun middagschaduw, klein fruit, vaste planten. Voorbeeld door ons getekend. [Een volledig masterplan, in pdf](/site/terranova-exemple-plan-directeur-a3.pdf)"
         phone: "Op een telefoon kun je je terrein bekijken, met zijn helling en de regen die afstroomt. Om te tekenen is een computer of tablet handiger: bewaar het terrein met je e-mailadres, je vindt het daar terug. Reken op een avond om het bestaande en je eerste ideeën in te tekenen. Je hoeft geen planten te kennen: Terranova stelt soorten voor die bij jou de winter doorkomen."
       section:
         title: "Een tuin in Tourinnes, van jaar 1 tot jaar 30"
@@ -165,11 +165,11 @@ nl:
             body: "De financiële tabel rekent over 20 jaar met jouw cijfers, en vraagt je waar ze vandaan komen."
       prices:
         title: "Het eerste terrein is gratis, zonder tijdslimiet"
-        body: "Eén kaart, het reliëf in 3D, de regen, het palet, de plantenlijst, en zoveel gasten als je wilt. Stopt een betalende formule, dan wordt er niets gewist."
+        body: "Eén kaart, het reliëf in 3D, de regen, het palet, het plan om af te drukken, de plantenlijst, en zoveel gasten als je wilt. Stopt een betalende formule, dan wordt er niets gewist."
         free: "Gratis"
         free_what: "1 terrein, voor altijd"
         yearly: "Home"
-        yearly_what: "%{yearly_maps} terreinen en het pdf-plan op schaal, zonder verlenging. %{member} voor leden van Semisto"
+        yearly_what: "%{yearly_maps} terreinen, het toekomstige klimaat en de lezing van je bodem, zonder verlenging. %{member} voor leden van Semisto"
         yearly_unit: "voor een jaar"
         atelier: "Pro"
         atelier_what: "%{atelier_maps} terreinen, offertes en opleveringen voor je klanten"
@@ -211,7 +211,7 @@ nl:
       head:
         title: "Software voor permacultuur en agroforestry, van opmeting tot opvolging"
         lead: "Terranova brengt de kaart, het plan, de plantenlijst en het notitieboek van een voedselbos, een boomgaard of een haag samen. Je leest het terrein, je plaatst het water, dan de paden, de hagen en de bomen. Je drukt het plan af, je plant, je noteert wat er gebeurt. Hier zie je het scherm bij elke stap, en wat er in de gratis formule zit."
-        caption: "De editor, met een tuin van 995 m² in jaar 15: de cirkels zijn de kronen, in grijspaars hun middagschaduw op 21 juni. Voorbeeld door ons getekend, foto van het IGN. [Hetzelfde, als pdf op schaal](/site/terranova-exemple-plan-directeur-a3.pdf)"
+        caption: "De editor, met een tuin van 995 m² in jaar 15: de cirkels zijn de kronen, in grijspaars hun middagschaduw op 21 juni. Voorbeeld door ons getekend, foto van het IGN. [Het masterplan ervan, in pdf](/site/terranova-exemple-plan-directeur-a3.pdf)"
         alt: "Scherm van Terranova: de luchtfoto van een tuin met een poel, een appelaar, een pruimelaar, een kwee en klein fruit, de tijdlijn op jaar 15 en de legende van de lagen"
       read:
         title: "Het terrein lezen voor je tekent"
@@ -259,7 +259,7 @@ nl:
           - title: "Een nagelezen plan"
             body: "Terranova wijst je op te dichte aanplant, fruitbomen zonder bestuiver, invasieve soorten en lege lagen."
           - title: "Plan op schaal"
-            body: "Pdf in A4 of A3, van 1:20 tot 1:2 500, met schaalbalk, noordpijl en genummerde lijst. Inbegrepen in de betalende formules."
+            body: "Pdf in A4 of A3, van 1:20 tot 1:2 500, met schaalbalk, noordpijl en genummerde lijst. Gratis."
           - title: "Op je telefoon, in de tuin"
             body: "De site opent op je telefoon en toont waar je op het plan staat. Een app voor iPhone en Android is in test."
       follow:
@@ -298,7 +298,7 @@ nl:
         title: "Voor je begint"
         items:
           - q: "Wat is gratis?"
-            a: "Eén terrein, zonder tijdslimiet: het reliëf in 3D, de regen, de zon, het tekenen, het palet, de plantenlijst, de gasten en je AI die meeleest. Ook de bodemkaart van je regio kun je raadplegen. De pdf op schaal, het toekomstige klimaat, de lezing van je bodem (wat je er het best plant) en de ontwerpen van je AI vragen een betalende formule. [Bekijk de prijzen](page:pricing)"
+            a: "Eén terrein, zonder tijdslimiet: het reliëf in 3D, de regen, de zon, het tekenen, het palet, de plantenlijst, het pdf-plan op schaal, de gasten en je AI die meeleest. Ook de bodemkaart van je regio kun je raadplegen. Het toekomstige klimaat, de lezing van je bodem (wat je er het best plant) en de ontwerpen van je AI vragen een betalende formule. [Bekijk de prijzen](page:pricing)"
           - q: "Hoe lang duurt een eerste plan?"
             a: "Het terrein verschijnt in minder dan een minuut. Voor de contour, het bestaande en de eerste ideeën reken je op een avond. De rest vraagt de tijd om te observeren: een seizoen, als het kan."
           - q: "Moet je iets installeren?"
@@ -442,7 +442,7 @@ nl:
             body: "Eén kaart, die de hele boerderij en haar percelen kan beslaan, met het reliëf, de regen, de wind en de schaduw. Genoeg om twee of drie tracés uit te proberen voor u erover praat."
             price: "0 €"
           - title: "Home, voor een jaar"
-            body: "Het pdf-plan op schaal, het toekomstige klimaat, de lezing van de bodem en %{yearly_maps} kaarten. Zonder verlenging, op factuur als u dat verkiest."
+            body: "Het toekomstige klimaat, de lezing van uw bodemanalyses, de ontwerpen van uw AI en %{yearly_maps} kaarten. Zonder verlenging, op factuur als u dat verkiest."
             price: "%{yearly}"
           - title: "Met Semisto"
             body: "Onze ontwerpers bestuderen de boerderij, tekenen de hagen en bereiden het premiedossier voor. De offerte volgt op een bezoek."
@@ -477,7 +477,7 @@ nl:
         caption: "Het masterplan van een voorbeeldtuin van 995 m², zoals Terranova het uitvoert: A3, 1:200, kronen op volwassen maat, palet en titelblok. Achtergrondfoto: IGN. [Open de pdf](/site/terranova-exemple-plan-directeur-a3.pdf)"
         alt: "Masterplan op A3: een perceel in stippellijn, een poel, vier bomen met hun kronen, de lijst van de 25 planten, de schaal en het noorden"
         team: "Zijn jullie met meer, of wil je erover praten? [Vraag een demonstratie](mailto:%{email}) of bel 0490 46 11 46."
-        limit: "De gratis kaart volstaat om het terrein te lezen en te tekenen. De pdf op schaal komt met Home (%{yearly} voor een jaar), offertes en klantdossier met Pro. Bekijk eerst onze [voorbeeldbestanden](#examples)."
+        limit: "De gratis kaart volstaat om het terrein te lezen, te tekenen en een eenvoudig plan op schaal af te drukken. Offertes en klantdossier komen met Pro. Bekijk eerst onze [voorbeeldbestanden](#examples)."
       day:
         title: "Een project, van afspraak tot aanplant"
         rows:
@@ -642,7 +642,7 @@ nl:
         prices_head: ["Formule, voor een jaar", "Voor wie", "Excl. btw", "Incl. btw"]
         prices_rows:
           - ["Gratis", "één plek, een school bijvoorbeeld", "0 €", "0 €"]
-          - ["Home", "%{yearly_maps} plekken, plan op schaal", "%{yearly_net}", "%{yearly}"]
+          - ["Home", "%{yearly_maps} plekken, toekomstig klimaat en bodem", "%{yearly_net}", "%{yearly}"]
           - ["Pro", "%{atelier_maps} lopende projecten", "%{atelier_yearly_net}", "%{atelier_yearly}"]
           - ["Team", "%{bureau_maps} plekken, een hele dienst", "%{bureau_yearly_net}", "%{bureau_yearly}"]
         items:
@@ -779,7 +779,7 @@ nl:
         title: "Prijzen: één terrein gratis, %{yearly} voor een jaar"
         description: "Eén terrein gratis zonder tijdslimiet. Home aan %{yearly} voor een jaar, zonder verlenging. Pro aan %{atelier} en Team aan %{bureau} per maand. Incl. btw."
       head:
-        title: "Een terrein tekenen is gratis. Het op schaal afdrukken, of er meer openen, betaal je."
+        title: "Je tuin ontwerpen en het plan afdrukken is gratis."
         others: "Een gemeente, een school, een bedrijf? [Betalen op factuur](#facture)"
         lead: "Stopt een formule, dan wordt er niets gewist: je kaarten blijven leesbaar en uitvoerbaar, en de oudste blijft aanpasbaar. Terranova is in openbare bèta en verandert nog elke week. Betaal je voor jezelf en bevalt het niet, dan krijg je binnen 14 dagen alles terug. Prijzen incl. btw."
       plans:
@@ -788,16 +788,16 @@ nl:
           for: "Voor je tuin"
           unit: "zonder tijdslimiet"
           places: "1 terrein"
-          lines: ["Reliëf in 3D, regen, zon, wind en bodemkaart", "Tekenen, palet en plantenlijst", "Onbeperkt gasten", "%{free_storage} GB foto's en documenten"]
+          lines: ["Reliëf in 3D, regen, zon, wind en bodemkaart", "Tekenen, palet en plantenlijst", "Pdf-plan op schaal, in A4 of A3", "Onbeperkt gasten", "%{free_storage} GB foto's en documenten"]
           cta: "Bekijk mijn terrein"
           account: "Een account maken"
         yearly:
           name: "Home"
-          for: "Voor het jaar waarin je ontwerpt"
+          for: "Om goed te kiezen voor je plant"
           unit: "voor een jaar, zonder verlenging"
           places: "%{yearly_maps} terreinen"
           extra: "%{member} voor leden van Semisto"
-          lines: ["Pdf-plan op schaal", "Toekomstig klimaat, en wat je op jouw bodem kunt planten", "%{yearly_images} realistische beelden per maand", "Ontwerpen van je AI, %{yearly_storage} GB"]
+          lines: ["Wat het klimaat van 2050 verandert voor je planten", "Wat je op jouw bodem kunt planten", "%{yearly_images} realistische beelden per maand", "Ontwerpen van je AI, %{yearly_storage} GB"]
           cta: "Neem Home"
         atelier:
           name: "Pro"
@@ -822,13 +822,13 @@ nl:
         title: "Welke neem je?"
         items:
           - title: "Je verkent, of je hebt maar één tuin."
-            body: "Blijf bij gratis. Je kunt je hele tuin ontwerpen zonder te betalen; vooral het afgedrukte plan op schaal zal je ontbreken. Eén terrein kan uit meerdere percelen bestaan. [Wat de tuin zelf kost](page:guides/forest-garden-cost)"
+            body: "Blijf bij gratis. Je kunt je hele tuin ontwerpen, het plan op schaal afdrukken en planten zonder te betalen. Eén terrein kan uit meerdere percelen bestaan. [Wat de tuin zelf kost](page:guides/forest-garden-cost)"
           - title: "Je plant komende winter."
-            body: "Neem Home in het jaar waarin je ontwerpt en afdrukt. Het jaar daarna kun je zonder: je kaart blijft staan."
+            body: "Neem Home om je keuzes na te kijken: de soorten in het toekomstige klimaat, en wat je bodem aankan. Het jaar daarna kun je zonder: je kaart blijft staan."
           - title: "Je werkt voor klanten."
             body: "Pro, zodra je meer dan één offerte per jaar maakt. Een afgerond project archiveer je, en zo komt er een plaats vrij."
           - title: "Je hebt een boerderij."
-            body: "Gratis volstaat om twee of drie tracés uit te proberen, en de financiële tabel over 20 jaar zit erin. Home voegt het plan op schaal toe, voor wie plant en voor het premiedossier."
+            body: "Gratis volstaat om twee of drie tracés uit te proberen, met de financiële tabel over 20 jaar en het plan op schaal, voor wie plant en voor het premiedossier. Home voegt het toekomstige klimaat en de lezing van de bodem toe."
           - title: "Jullie ontwerpen met meer."
             body: "Iemand op een kaart uitnodigen is overal gratis. Team dient wanneer het hele team samen alle projecten leidt: dezelfde kaarten, een gedeeld bord, ieders werklast en financiën."
       invoice:

@@ -58,13 +58,13 @@ fr:
         alt: "Dessin d'un morceau de village découpé comme une part de gâteau : une maison, son jardin en pente entouré d'un pointillé, une mare et des arbres fruitiers qui grandissent"
       after:
         title: "Ce qui s'affiche quand tu tapes une adresse"
-        now: "Tout de suite et sans compte : ta parcelle, sa surface, sa pente, son point bas, la photo aérienne et ce que ta région sait du sol et de l'eau. Avec ton e-mail, toujours gratuit : la vue 3D, la pluie qui coule, le dessin et la liste de plants. Le plan imprimé à l'échelle vient avec Home, %{yearly} pour un an."
+        now: "Tout de suite et sans compte : ta parcelle, sa surface, sa pente, son point bas, la photo aérienne et ce que ta région sait du sol et de l'eau. Avec ton e-mail, toujours gratuit : la vue 3D, la pluie qui coule, le dessin et la liste de plants. Le plan s'imprime à l'échelle, en A4 ou en A3, toujours gratuitement."
         address: "Un essai sur l'adresse d'une mairie de village, à Bonnœil, dans le Calvados : 995 m², une pente de 3,3 % vers le nord, la place pour 5 à 10 fruitiers. Une parcelle voisine s'ajoute d'un clic."
         address_alt: "Écran d'essai de Terranova : la photo aérienne d'une maison avec son jardin, le contour de la parcelle, un repère « Point bas » et un volet qui donne la surface, la pente et l'orientation"
         relief: "Le même terrain, une fois enregistré : son relief et celui des voisins, d'après les relevés de l'IGN."
         relief_alt: "Vue 3D d'un hameau : la parcelle de 995 m² entourée d'un trait blanc, au bord d'une route, avec les prairies et les bois autour"
         draw_alt: "Le même jardin vu du ciel : une mare, les couronnes de quatre arbres avec leur ombre, et des ronds de couleur pour les petits fruits et les plantes basses"
-        draw: "Et avec un premier dessin : une mare au point bas, quatre arbres à 15 ans et leur ombre de midi, des petits fruits, des vivaces. Exemple dessiné par nous. [Le plan complet, en PDF](/site/terranova-exemple-plan-directeur-a3.pdf)"
+        draw: "Et avec un premier dessin : une mare au point bas, quatre arbres à 15 ans et leur ombre de midi, des petits fruits, des vivaces. Exemple dessiné par nous. [Un plan directeur complet, en PDF](/site/terranova-exemple-plan-directeur-a3.pdf)"
         phone: "Sur un téléphone, tu peux regarder ton terrain, sa pente et la pluie qui coule. Pour dessiner, un ordinateur ou une tablette est plus confortable : enregistre le terrain avec ton e-mail, tu le retrouveras là-bas. Compte une soirée pour poser l'existant et tes premières idées. Tu n'as pas besoin de connaître les plantes : Terranova propose celles qui passent l'hiver chez toi."
       section:
         title: "Un jardin de Tourinnes, de l'année 1 à l'année 30"
@@ -168,11 +168,11 @@ fr:
             body: "Le tableau financier calcule sur 20 ans avec tes chiffres, et te demande d'où ils viennent."
       prices:
         title: "Le premier terrain est gratuit, sans limite de durée"
-        body: "Une carte, le relief en 3D, la pluie, la palette, la liste de plants, et autant d'invités que tu veux. Quand une formule payante s'arrête, rien n'est supprimé."
+        body: "Une carte, le relief en 3D, la pluie, la palette, le plan à imprimer, la liste de plants, et autant d'invités que tu veux. Quand une formule payante s'arrête, rien n'est supprimé."
         free: "Gratuit"
         free_what: "1 terrain, pour toujours"
         yearly: "Home"
-        yearly_what: "%{yearly_maps} terrains et le plan PDF à l'échelle, sans reconduction. %{member} pour les membres de Semisto"
+        yearly_what: "%{yearly_maps} terrains, le climat futur et la lecture de ton sol, sans reconduction. %{member} pour les membres de Semisto"
         yearly_unit: "pour un an"
         atelier: "Pro"
         atelier_what: "%{atelier_maps} terrains, offres et livrables pour tes clients"
@@ -214,7 +214,7 @@ fr:
       head:
         title: "Un logiciel de permaculture et d'agroforesterie, du relevé au suivi"
         lead: "Terranova réunit la carte, le plan, la liste des plantes et le carnet d'un projet de jardin-forêt, de verger ou de haies. On lit le terrain, on place l'eau, puis les chemins, les haies et les arbres. On imprime le plan, on plante, on note ce qui se passe. Voici l'écran à chaque étape, et ce qui est compris dans la formule gratuite."
-        caption: "L'éditeur, avec un jardin de 995 m² à l'année 15 : les cercles sont les couronnes, en gris-prune leur ombre de midi au 21 juin. Exemple dessiné par nous, photo de l'IGN. [Le même, en PDF à l'échelle](/site/terranova-exemple-plan-directeur-a3.pdf)"
+        caption: "L'éditeur, avec un jardin de 995 m² à l'année 15 : les cercles sont les couronnes, en gris-prune leur ombre de midi au 21 juin. Exemple dessiné par nous, photo de l'IGN. [Son plan directeur, en PDF](/site/terranova-exemple-plan-directeur-a3.pdf)"
         alt: "Écran de Terranova : la photo aérienne d'un jardin avec une mare, un pommier, un prunier, un cognassier et des petits fruits, la frise des années sur l'an 15 et la légende des strates"
       read:
         title: "Lire le terrain avant de dessiner"
@@ -262,7 +262,7 @@ fr:
           - title: "Un plan relu"
             body: "Terranova te signale les plantations trop serrées, les fruitiers sans pollinisateur, les espèces invasives et les strates vides."
           - title: "Plan à l'échelle"
-            body: "PDF en A4 ou A3, du 1:20 au 1:2 500, avec barre d'échelle, nord et liste numérotée. Compris dans les formules payantes."
+            body: "PDF en A4 ou A3, du 1:20 au 1:2 500, avec barre d'échelle, nord et liste numérotée. Gratuit."
           - title: "Sur ton téléphone, au jardin"
             body: "Le site s'ouvre sur ton téléphone et te situe sur le plan. Une app iPhone et Android est en test."
       follow:
@@ -301,7 +301,7 @@ fr:
         title: "Avant de te lancer"
         items:
           - q: "Qu'est-ce qui est gratuit ?"
-            a: "Un terrain, sans limite de durée : le relief en 3D, la pluie, le soleil, le dessin, la palette, la liste de plants, les invités et ton IA en lecture. La carte des sols de ta région se consulte aussi. Le PDF à l'échelle, le climat futur, la lecture de ton sol (ce qu'il convient d'y planter) et les brouillons de l'IA demandent une formule payante. [Voir les tarifs](page:pricing)"
+            a: "Un terrain, sans limite de durée : le relief en 3D, la pluie, le soleil, le dessin, la palette, la liste de plants, le plan PDF à l'échelle, les invités et ton IA en lecture. La carte des sols de ta région se consulte aussi. Le climat futur, la lecture de ton sol (ce qu'il convient d'y planter) et les brouillons de l'IA demandent une formule payante. [Voir les tarifs](page:pricing)"
           - q: "Combien de temps faut-il pour un premier plan ?"
             a: "Le terrain s'affiche en moins d'une minute. Pour le contour, l'existant et les premières idées, compte une soirée. Le reste prend le temps d'observer : une saison, idéalement."
           - q: "Faut-il installer quelque chose ?"
@@ -445,7 +445,7 @@ fr:
             body: "Une carte, qui peut couvrir toute la ferme et ses parcelles, avec le relief, la pluie, le vent et l'ombre. De quoi tester deux ou trois tracés avant d'en parler."
             price: "0 €"
           - title: "Home, pour un an"
-            body: "Le plan PDF à l'échelle, le climat futur, la lecture du sol et %{yearly_maps} cartes. Sans reconduction, sur facture si vous préférez."
+            body: "Le climat futur, la lecture de vos analyses de sol, les brouillons de votre IA et %{yearly_maps} cartes. Sans reconduction, sur facture si vous préférez."
             price: "%{yearly}"
           - title: "Avec Semisto"
             body: "Nos designers étudient la ferme, dessinent les haies et préparent le dossier de primes. Le devis suit une visite."
@@ -480,7 +480,7 @@ fr:
         caption: "Le plan directeur d'un jardin d'exemple de 995 m², tel que Terranova l'exporte : A3, 1:200, couronnes à taille adulte, palette et cartouche. Photo de fond : IGN. [Ouvrir le PDF](/site/terranova-exemple-plan-directeur-a3.pdf)"
         alt: "Plan directeur au format A3 : une parcelle en pointillés, une mare, quatre arbres et leurs couronnes, la liste des 25 plants, l'échelle et le nord"
         team: "Vous êtes plusieurs, ou vous voulez en parler ? [Demander une démonstration](mailto:%{email}) ou 0490 46 11 46."
-        limit: "La carte gratuite suffit pour lire le terrain et dessiner. Le PDF à l'échelle vient avec Home (%{yearly} pour un an), les offres et le livrable client avec Pro. Regarde d'abord nos [fichiers d'exemple](#examples)."
+        limit: "La carte gratuite suffit pour lire le terrain, dessiner et imprimer un plan simple à l'échelle. Les offres et le livrable client viennent avec Pro. Regarde d'abord nos [fichiers d'exemple](#examples)."
       day:
         title: "Un projet, du rendez-vous à la plantation"
         rows:
@@ -645,7 +645,7 @@ fr:
         prices_head: ["Formule, pour un an", "Pour qui", "Hors TVA", "TVA comprise"]
         prices_rows:
           - ["Gratuite", "un lieu, une école par exemple", "0 €", "0 €"]
-          - ["Home", "%{yearly_maps} lieux, plan à l'échelle", "%{yearly_net}", "%{yearly}"]
+          - ["Home", "%{yearly_maps} lieux, climat futur et sol", "%{yearly_net}", "%{yearly}"]
           - ["Pro", "%{atelier_maps} projets en cours", "%{atelier_yearly_net}", "%{atelier_yearly}"]
           - ["Team", "%{bureau_maps} lieux, tout un service", "%{bureau_yearly_net}", "%{bureau_yearly}"]
         items:
@@ -782,7 +782,7 @@ fr:
         title: "Tarifs : un terrain gratuit, %{yearly} pour un an"
         description: "Un terrain gratuit sans limite de durée. Home à %{yearly} pour un an, sans reconduction. Pro à %{atelier} et Team à %{bureau} par mois. TVA comprise, rien n'est supprimé."
       head:
-        title: "Dessiner un terrain est gratuit. L'imprimer à l'échelle, ou en ouvrir d'autres, se paie."
+        title: "Concevoir ton jardin et imprimer son plan, c'est gratuit."
         others: "Une commune, une école, une entreprise ? [Payer sur facture](#facture)"
         lead: "Quand une formule s'arrête, rien n'est supprimé : tes cartes restent lisibles et exportables, et la plus ancienne reste modifiable. Terranova est en bêta publique, il change encore chaque semaine. Si tu paies pour toi et que ça ne te convient pas, tu as 14 jours pour être remboursé·e en entier. Prix TVA comprise."
       plans:
@@ -791,16 +791,16 @@ fr:
           for: "Pour ton jardin"
           unit: "sans limite de durée"
           places: "1 terrain"
-          lines: ["Relief en 3D, pluie, soleil, vent et carte des sols", "Dessin, palette et liste de plants", "Invités sans limite", "%{free_storage} Go de photos et documents"]
+          lines: ["Relief en 3D, pluie, soleil, vent et carte des sols", "Dessin, palette et liste de plants", "Plan PDF à l'échelle, en A4 ou A3", "Invités sans limite", "%{free_storage} Go de photos et documents"]
           cta: "Voir mon terrain"
           account: "Créer un compte"
         yearly:
           name: "Home"
-          for: "Pour l'année où tu conçois"
+          for: "Pour faire les bons choix avant de planter"
           unit: "pour un an, sans reconduction"
           places: "%{yearly_maps} terrains"
           extra: "%{member} pour les membres de Semisto"
-          lines: ["Plan PDF à l'échelle", "Climat futur, et ce que ton sol permet de planter", "%{yearly_images} images réalistes par mois", "Brouillons de ton IA, %{yearly_storage} Go"]
+          lines: ["Ce que le climat de 2050 change pour tes plantes", "Ce que ton sol permet de planter", "%{yearly_images} images réalistes par mois", "Brouillons de ton IA, %{yearly_storage} Go"]
           cta: "Prendre Home"
         atelier:
           name: "Pro"
@@ -825,13 +825,13 @@ fr:
         title: "Laquelle prendre ?"
         items:
           - title: "Tu découvres, ou tu n'as qu'un jardin."
-            body: "Reste en gratuit. Tu peux concevoir tout ton jardin sans payer ; il te manquera surtout le plan imprimé à l'échelle. Un terrain peut réunir plusieurs parcelles. [Ce que coûte le jardin lui-même](page:guides/forest-garden-cost)"
+            body: "Reste en gratuit. Tu peux concevoir tout ton jardin, imprimer son plan à l'échelle et planter sans payer. Un terrain peut réunir plusieurs parcelles. [Ce que coûte le jardin lui-même](page:guides/forest-garden-cost)"
           - title: "Tu plantes l'hiver prochain."
-            body: "Prends Home l'année où tu conçois et où tu imprimes. L'année d'après, tu peux t'en passer : ta carte reste là."
+            body: "Prends Home pour vérifier tes choix : les espèces face au climat futur, et ce que ton sol accepte. L'année d'après, tu peux t'en passer : ta carte reste là."
           - title: "Tu travailles pour des clients."
             body: "Pro, dès que tu fais plus d'une offre par an. Un projet terminé s'archive et libère une place."
           - title: "Tu as une ferme."
-            body: "Le gratuit suffit pour essayer deux ou trois tracés, et le tableau financier sur 20 ans y est compris. Home ajoute le plan à l'échelle, pour la personne qui plante et pour le dossier de primes."
+            body: "Le gratuit suffit pour essayer deux ou trois tracés, avec le tableau financier sur 20 ans et le plan à l'échelle, pour la personne qui plante et pour le dossier de primes. Home ajoute le climat futur et la lecture du sol."
           - title: "Vous êtes plusieurs à concevoir."
             body: "Inviter quelqu'un sur une carte est gratuit partout. Team sert quand toute l'équipe mène tous les projets ensemble : les mêmes cartes, un tableau commun, la charge et les finances de chacun."
       invoice:
